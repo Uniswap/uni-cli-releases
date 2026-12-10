@@ -36,7 +36,41 @@ The script picks the archive for your machine, checks it against the release's `
 
 ### What a download can be checked against
 
-The checksum detects a truncated or corrupted download. It is fetched from the same place as the archive, so it does not prove who built the file. The binaries carry no publisher signature: the macOS signature is ad hoc and names no identity, and the builds are not reproducible.
+The checksum detects a truncated or corrupted download. It is fetched from the same place as the archive, so on its own it does not prove who built the file. Each release also ships `SHA256SUMS.sigstore.jsonl`, a GitHub build-provenance attestation that `SHA256SUMS` was made by Uniswap's release workflow on `main`. Neither the installer nor `uni upgrade` checks it; you can. The macOS signature is ad hoc and names no identity, and the builds are not reproducible.
+
+### Checking the `uni` you installed
+
+After `install.sh` or `uni upgrade`, this confirms the installed binary is byte for byte the one Uniswap's workflow released. It needs the [GitHub CLI](https://cli.github.com) (no login) and works offline from the bundle except for fetching Sigstore's trust root. Use your platform's asset from the table above; on macOS use `shasum -a 256 -c -` in place of `sha256sum -c -`.
+
+```bash
+(
+set -euo pipefail
+bin=$(command -v uni)
+tag="v$("$bin" --version)"
+asset=uni-darwin-arm64.tar.gz
+base="https://github.com/Uniswap/uni-cli-releases/releases/download/${tag}"
+curl -fsSL -O "${base}/${asset}" -O "${base}/SHA256SUMS" \
+  -O "${base}/SHA256SUMS.sigstore.jsonl"
+
+# SHA256SUMS came from the release workflow on main.
+gh attestation verify SHA256SUMS \
+  --bundle SHA256SUMS.sigstore.jsonl \
+  --repo Uniswap/uni-cli \
+  --cert-identity https://github.com/Uniswap/uni-cli/.github/workflows/release.yml@refs/heads/main
+
+# The archive is the one SHA256SUMS names.
+line=$(grep " ${asset}\$" SHA256SUMS)
+printf '%s\n' "$line" | sha256sum -c -
+
+# The installed binary is the one in that archive.
+mkdir -p uni-check
+tar -xzf "${asset}" -C uni-check uni
+cmp uni-check/uni "$bin"
+echo "installed uni matches ${tag}"
+)
+```
+
+The block runs in a subshell with `set -euo pipefail`, so the first failed step stops it before the success line, without closing your terminal. `--cert-identity` is what pins the check to this project's release workflow on `main`; leave it out and any workflow in the repository would pass. To check before installing, run the first two steps on a downloaded archive and install only if both pass.
 
 ## Get started
 
