@@ -8,7 +8,7 @@
 
 Security guidance ships inside the binary: run 'uni --skill uni/references/security.md'.
 
-`uni` swaps tokens on Uniswap from the terminal, as a human or through an AI agent. This repository holds its release builds and the install script. The release workflow writes this file and `LICENSE.md` on every release.
+`uni` swaps tokens on Uniswap from the terminal, as a human or through an AI agent. This repository holds its release builds and the install script. The release workflow writes this file, `LICENSE.md` and `CHANGELOG.md` on every release.
 
 ## Install
 
@@ -25,6 +25,8 @@ bash install.sh
 The script picks the archive for your machine, checks it against the release's `SHA256SUMS`, and puts `uni` in `~/.uniswap/bin`. If that directory is not on your `PATH`, it prints the line to add. `UNI_VERSION=vX.Y.Z bash install.sh` installs one specific release.
 
 `uni upgrade` installs the newest release; `uni upgrade --check` only reports whether one exists.
+
+[CHANGELOG.md](https://github.com/Uniswap/uni-cli-releases/blob/main/CHANGELOG.md) lists what changed in each release, newest first.
 
 | Platform | Asset |
 |---|---|
