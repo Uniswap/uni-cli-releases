@@ -14,4 +14,3 @@ What changed in each `uni` release, newest first. Each release's page carries th
 
 - Usage analytics stay off\, rather than falling back to the default\, when `~/.uniswap/analytics.json` cannot be read\, and `uni analytics status` explains that and tells you to run `uni analytics on` or `off` to rewrite the file\.
 - Requests `uni` makes for quotes and swaps now identify the tool\, its version\, operating system and architecture in the `User-Agent` header\, whether usage analytics are on or off\.
-- Each release now also appears in a changelog that lists every release newest first\, beside the downloads\.
